@@ -2471,8 +2471,8 @@ input,textarea,select{font:inherit;color:inherit}
 
       <div class="cta-band__actions">
         <button class="btn btn--accent" type="button" data-open-download>
-          <svg class="ico ico--sm" aria-hidden="true"><use href="#i-play"/></svg>
-          Download on Google Play
+          <svg class="ico ico--sm" aria-hidden="true"><use href="#i-download"/></svg>
+          Download Android App
         </button>
         <button class="btn btn--ghost" type="button" data-request-tester>
           <svg class="ico ico--sm" aria-hidden="true"><use href="#i-mail"/></svg>
@@ -2482,7 +2482,7 @@ input,textarea,select{font:inherit;color:inherit}
 
       <p class="cta-band__status">
         <span class="dot" aria-hidden="true"></span>
-        <span id="storeStatus">Play Store availability is confirmed at release.</span>
+        <span id="storeStatus">Android APK available now for direct download.</span>
       </p>
     </div>
   </div>
@@ -2704,7 +2704,7 @@ input,textarea,select{font:inherit;color:inherit}
 const CONFIG = {
   SITE_URL: "",                    // Production domain e.g. "https://yourdomain.com"
   PLAY_STORE_URL: "",              // e.g. "https://play.google.com/store/apps/details?id=com.example.bharti"
-  APK_DOWNLOAD_URL: "",            // direct APK link, if offered
+  APK_DOWNLOAD_URL: "BhartiApp-release.apk", // direct APK link
   TESTER_ACCESS_EMAIL: "brandboxai1@gmail.com",
   SUPPORT_EMAIL: "brandboxai1@gmail.com",
 
@@ -2976,6 +2976,17 @@ const CONFIG = {
 
     const options = [];
 
+    if (CONFIG.APK_DOWNLOAD_URL) {
+      options.push({
+        href: CONFIG.APK_DOWNLOAD_URL,
+        download: "BhartiApp-release.apk",
+        icon: "i-download",
+        iconClass: "modal__opt-icon--orange",
+        title: "Direct APK Download",
+        sub: "Install on Android (17.6 MB · Official Release)"
+      });
+    }
+
     if (CONFIG.PLAY_STORE_URL) {
       options.push({
         href: CONFIG.PLAY_STORE_URL,
@@ -2990,17 +3001,7 @@ const CONFIG = {
         icon: "i-play",
         iconClass: "i-grey",
         title: "Google Play Store",
-        sub: "Coming soon — listing not yet published"
-      });
-    }
-
-    if (CONFIG.APK_DOWNLOAD_URL) {
-      options.push({
-        href: CONFIG.APK_DOWNLOAD_URL,
-        icon: "i-download",
-        iconClass: "modal__opt-icon--orange",
-        title: "Direct APK download",
-        sub: "Install on Android"
+        sub: "Coming soon — listing in review"
       });
     }
 
@@ -3023,9 +3024,10 @@ const CONFIG = {
     wrap.innerHTML = options
       .map(opt => {
         const tag = opt.disabled ? "button" : "a";
+        const downloadAttr = opt.download ? ' download="' + opt.download + '"' : "";
         const attrs = opt.disabled
           ? 'type="button" disabled'
-          : 'href="' + opt.href + '"';
+          : 'href="' + opt.href + '"' + downloadAttr;
         const iconClass =
           opt.iconClass && opt.iconClass.indexOf("modal__opt-icon") === 0
             ? "modal__opt-icon " + opt.iconClass
@@ -3050,9 +3052,13 @@ const CONFIG = {
   (function setStoreStatus() {
     const status = $("#storeStatus");
     if (!status) return;
-    status.textContent = CONFIG.PLAY_STORE_URL
-      ? "Available now on Google Play."
-      : "Play Store listing coming soon — request tester access in the meantime.";
+    if (CONFIG.PLAY_STORE_URL) {
+      status.textContent = "Available now on Google Play.";
+    } else if (CONFIG.APK_DOWNLOAD_URL) {
+      status.textContent = "Android APK available now for direct download — Play Store release coming soon.";
+    } else {
+      status.textContent = "Play Store listing coming soon — request tester access in the meantime.";
+    }
   })();
 
   /* Triggers */
